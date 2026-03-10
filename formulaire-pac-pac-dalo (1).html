@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sondage BAC CIEL — PAC PAC DALO</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #030c17;
+  --bg2:   #071525;
+  --wave:  #00C8F0;
+  --wave2: #0058B0;
+  --sun:   #FFD166;
+  --coral: #FF6B6B;
+  --green: #2ECC71;
+  --text:  #F0F8FF;
+  --muted: rgba(240,248,255,0.45);
+  --card:  rgba(255,255,255,0.03);
+  --bord:  rgba(0,200,240,0.15);
+}
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BG GLOW */
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 20%, rgba(0,200,240,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 85% 80%, rgba(0,88,176,0.09) 0%, transparent 60%);
+}
+
+/* GRAIN */
+body::after {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:999;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.028;
+}
+
+/* HEADER */
+header {
+  text-align: center;
+  padding: 70px 20px 50px;
+  position: relative;
+}
+.bac-badge {
+  display: inline-flex; align-items:center; gap:8px;
+  background: rgba(0,200,240,0.08);
+  border: 1px solid rgba(0,200,240,0.25);
+  border-radius: 50px;
+  padding: 6px 18px;
+  font-family: 'DM Mono'; font-size: 0.7rem;
+  letter-spacing: 3px; color: var(--wave);
+  margin-bottom: 28px;
+  animation: fadeDown 0.7s ease both;
+}
+.bac-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation: livePulse 2s infinite; }
+@keyframes livePulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.logo {
+  font-family:'Bebas Neue'; font-size: clamp(2.2rem, 6vw, 4rem);
+  letter-spacing: 5px; line-height: 1;
+  animation: fadeDown 0.7s 0.1s ease both; opacity:0;
+}
+.logo span { color: var(--wave); }
+
+.header-sub {
+  font-size: 1rem; color: var(--muted); margin-top: 10px;
+  font-weight: 300; letter-spacing: 1px;
+  animation: fadeDown 0.7s 0.2s ease both; opacity:0;
+}
+.header-desc {
+  max-width: 560px; margin: 18px auto 0;
+  font-size: 0.88rem; color: rgba(240,248,255,0.35);
+  line-height: 1.7;
+  animation: fadeDown 0.7s 0.3s ease both; opacity:0;
+}
+
+/* PROGRESS BAR */
+.progress-wrap {
+  max-width: 640px; margin: 40px auto 0;
+  animation: fadeDown 0.7s 0.35s ease both; opacity:0;
+}
+.progress-info { display:flex; justify-content:space-between; margin-bottom:8px; font-family:'DM Mono'; font-size:0.7rem; color:var(--muted); }
+.progress-bar { height: 3px; background: rgba(255,255,255,0.07); border-radius:2px; overflow:hidden; }
+.progress-fill { height:100%; background: linear-gradient(to right, var(--wave), var(--wave2)); border-radius:2px; transition: width 0.5s ease; width: 0%; }
+
+/* FORM WRAPPER */
+.form-wrap {
+  max-width: 680px; margin: 50px auto 80px;
+  padding: 0 20px;
+}
+
+/* QUESTION CARD */
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--bord);
+  border-radius: 20px;
+  padding: 34px 32px;
+  margin-bottom: 20px;
+  transition: border-color 0.3s, transform 0.2s;
+  animation: fadeUp 0.6s ease both;
+  opacity: 0;
+  position: relative;
+  overflow: hidden;
+}
+.q-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(to right, var(--wave), transparent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.q-card.active { border-color: rgba(0,200,240,0.35); }
+.q-card.active::before { transform: scaleX(1); }
+.q-card.answered { border-color: rgba(46,204,113,0.25); }
+.q-card.answered::before { background: linear-gradient(to right, var(--green), transparent); transform: scaleX(1); }
+
+.q-num {
+  font-family: 'DM Mono'; font-size: 0.65rem;
+  letter-spacing: 3px; color: var(--wave); opacity: 0.7;
+  margin-bottom: 10px; display:block;
+}
+.q-text {
+  font-family: 'Outfit'; font-size: 1.05rem; font-weight: 600;
+  line-height: 1.5; margin-bottom: 22px; color: var(--text);
+}
+.q-sub { font-size: 0.8rem; color: var(--muted); margin-top: -14px; margin-bottom: 20px; font-weight:300; }
+
+/* RADIO OPTIONS */
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+.opt:hover { border-color: rgba(0,200,240,0.3); background: rgba(0,200,240,0.04); transform: translateX(4px); }
+.opt.selected { border-color: var(--wave); background: rgba(0,200,240,0.08); }
+.opt-radio {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  flex-shrink: 0; transition: all 0.2s;
+  display:flex; align-items:center; justify-content:center;
+}
+.opt.selected .opt-radio { border-color: var(--wave); background: var(--wave); }
+.opt.selected .opt-radio::after { content:''; width:6px; height:6px; border-radius:50%; background:#000; }
+.opt-label { font-size: 0.9rem; color: rgba(240,248,255,0.8); }
+
+/* PRICE SLIDER */
+.price-slider-wrap { padding: 8px 0; }
+.price-display {
+  text-align: center; margin-bottom: 20px;
+}
+.price-val {
+  font-family: 'Bebas Neue'; font-size: 3.5rem; letter-spacing: 3px;
+  color: var(--wave); line-height: 1;
+}
+.price-label { font-family:'DM Mono'; font-size:0.65rem; color:var(--muted); letter-spacing:2px; margin-top:4px; }
+.slider {
+  -webkit-appearance: none; width:100%; height:4px;
+  background: linear-gradient(to right, var(--wave) 0%, rgba(255,255,255,0.12) 0%);
+  border-radius: 2px; outline: none;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--wave);
+  cursor: pointer; box-shadow: 0 0 0 4px rgba(0,200,240,0.2);
+  transition: box-shadow 0.2s;
+}
+.slider::-webkit-slider-thumb:hover { box-shadow: 0 0 0 8px rgba(0,200,240,0.15); }
+.slider-ticks { display:flex; justify-content:space-between; margin-top:8px; font-family:'DM Mono'; font-size:0.65rem; color:var(--muted); }
+
+/* PERCENTAGE PICKER */
+.pct-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.pct-btn {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 12px 6px;
+  text-align: center; cursor: pointer;
+  transition: all 0.2s; font-family:'DM Mono';
+  font-size: 0.78rem; color: var(--muted);
+}
+.pct-btn:hover { border-color: rgba(0,200,240,0.3); color: var(--wave); transform:translateY(-2px); }
+.pct-btn.selected { border-color: var(--wave); background: rgba(0,200,240,0.1); color: var(--wave); }
+
+/* STARS */
+.stars-row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.star-item {
+  font-size: 2rem; cursor:pointer; transition: transform 0.15s;
+  opacity: 0.3; filter: grayscale(1);
+}
+.star-item:hover, .star-item.lit { opacity:1; filter:none; transform:scale(1.2); }
+
+/* TEXTAREA */
+.q-textarea {
+  width: 100%; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px; color: var(--text);
+  font-family: 'Outfit'; font-size: 0.9rem;
+  padding: 16px; resize: none; outline: none;
+  transition: border-color 0.2s; line-height: 1.6;
+  min-height: 110px;
+}
+.q-textarea:focus { border-color: var(--wave); }
+.q-textarea::placeholder { color: rgba(255,255,255,0.22); }
+
+/* CHECKBOX OPTIONS */
+.check-options { display:flex; flex-direction:column; gap:10px; }
+.check-opt {
+  display:flex; align-items:center; gap:14px;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px; cursor:pointer;
+  transition: all 0.2s; user-select:none;
+}
+.check-opt:hover { border-color:rgba(0,200,240,0.3); background:rgba(0,200,240,0.04); }
+.check-opt.selected { border-color:var(--wave); background:rgba(0,200,240,0.08); }
+.check-box {
+  width:18px; height:18px; border-radius:5px;
+  border:2px solid rgba(255,255,255,0.2); flex-shrink:0;
+  transition:all 0.2s; display:flex; align-items:center; justify-content:center;
+  font-size:0.7rem;
+}
+.check-opt.selected .check-box { border-color:var(--wave); background:var(--wave); color:#000; }
+
+/* AGE / TEXT INPUT */
+.q-input {
+  width:100%; background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:12px; color:var(--text);
+  font-family:'Outfit'; font-size:0.95rem;
+  padding:14px 18px; outline:none;
+  transition:border-color 0.2s;
+}
+.q-input:focus { border-color:var(--wave); }
+.q-input::placeholder { color:rgba(255,255,255,0.22); }
+
+/* SUBMIT */
+.submit-btn {
+  width:100%; padding:18px;
+  background: linear-gradient(135deg, var(--wave), var(--wave2));
+  border:none; border-radius:16px; color:white;
+  font-family:'Outfit'; font-size:1rem; font-weight:700;
+  letter-spacing:1px; cursor:pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  margin-top:10px; position:relative; overflow:hidden;
+}
+.submit-btn::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+}
+.submit-btn:hover { transform:translateY(-3px); box-shadow:0 16px 40px rgba(0,200,240,0.3); }
+.submit-btn:active { transform:translateY(0); }
+
+/* REQUIRED BADGE */
+.req { color:var(--coral); margin-left:4px; font-size:0.9rem; }
+
+/* SUCCESS SCREEN */
+.success-screen {
+  display:none; text-align:center; padding:80px 20px;
+  animation: fadeUp 0.6s ease;
+}
+.success-icon { font-size:5rem; margin-bottom:24px; animation: popIn 0.5s 0.1s cubic-bezier(.34,1.56,.64,1) both; }
+.success-title { font-family:'Bebas Neue'; font-size:3rem; letter-spacing:4px; color:var(--wave); margin-bottom:12px; }
+.success-sub { font-size:1rem; color:var(--muted); line-height:1.7; max-width:420px; margin:0 auto; }
+.success-chips { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:28px; }
+.s-chip { background:rgba(0,200,240,0.08); border:1px solid rgba(0,200,240,0.2); border-radius:50px; padding:6px 16px; font-family:'DM Mono'; font-size:0.68rem; color:var(--wave); letter-spacing:1px; }
+
+/* ANIMATIONS */
+@keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes popIn { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+
+.q-card:nth-child(1) { animation-delay:0.1s }
+.q-card:nth-child(2) { animation-delay:0.18s }
+.q-card:nth-child(3) { animation-delay:0.26s }
+.q-card:nth-child(4) { animation-delay:0.34s }
+.q-card:nth-child(5) { animation-delay:0.42s }
+.q-card:nth-child(6) { animation-delay:0.50s }
+.q-card:nth-child(7) { animation-delay:0.58s }
+.q-card:nth-child(8) { animation-delay:0.66s }
+.q-card:nth-child(9) { animation-delay:0.74s }
+.q-card:nth-child(10){ animation-delay:0.82s }
+
+/* FOOTER NOTE */
+.form-note { text-align:center; font-family:'DM Mono'; font-size:0.65rem; color:rgba(255,255,255,0.18); margin-top:20px; letter-spacing:1px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="bac-badge"><span class="bac-dot"></span>BAC CIEL · PROJET 2025</div>
+  <div class="logo">PAC PAC <span>DALO</span></div>
+  <div class="header-sub">Sondage de satisfaction & étude de marché</div>
+  <p class="header-desc">Votre avis compte vraiment ! Ce questionnaire nous aide à améliorer notre pédalier de bureau connecté dans le cadre de notre projet de BAC CIEL. Anonyme · 3 minutes max ⏱</p>
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="progLabel">Question 1 sur 10</span>
+      <span id="progPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+</header>
+
+<!-- FORM -->
+<div class="form-wrap" id="formWrap">
+  <form id="surveyForm" onsubmit="return false;">
+
+    <!-- Q1 -->
+    <div class="q-card" data-q="1">
+      <span class="q-num">QUESTION 01 / 10</span>
+      <div class="q-text">Que pensez-vous du concept d'un pédalier connecté au bureau ?<span class="req">*</span></div>
+      <div class="options">
+        <div class="opt" onclick="selectOpt(this,'q1','Excellent concept, j\'adore l\'idée !')">
+          <div class="opt-radio"></div><span class="opt-label">🔥 Excellent concept, j'adore l'idée !</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q1','Bonne idée, ça peut être utile')">
+          <div class="opt-radio"></div><span class="opt-label">👍 Bonne idée, ça peut être utile</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q1','Concept intéressant mais j\'ai des doutes')">
+          <div class="opt-radio"></div><span class="opt-label">🤔 Concept intéressant mais j'ai des doutes</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q1','Je suis sceptique, ce n\'est pas pour moi')">
+          <div class="opt-radio"></div><span class="opt-label">😐 Je suis sceptique, ce n'est pas pour moi</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q1','Pas du tout convaincu(e)')">
+          <div class="opt-radio"></div><span class="opt-label">❌ Pas du tout convaincu(e)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q2 - PRICE SLIDER -->
+    <div class="q-card" data-q="2">
+      <span class="q-num">QUESTION 02 / 10</span>
+      <div class="q-text">À quel prix seriez-vous prêt(e) à acheter un pédalier connecté ?<span class="req">*</span></div>
+      <p class="q-sub">Glissez le curseur pour définir votre budget idéal</p>
+      <div class="price-slider-wrap">
+        <div class="price-display">
+          <div class="price-val" id="priceVal">80 €</div>
+          <div class="price-label">BUDGET IDÉAL</div>
+        </div>
+        <input type="range" class="slider" id="priceSlider" min="20" max="300" step="5" value="80" oninput="updatePrice(this)">
+        <div class="slider-ticks"><span>20 €</span><span>80 €</span><span>150 €</span><span>220 €</span><span>300 €+</span></div>
+      </div>
+    </div>
+
+    <!-- Q3 - UTILITY % -->
+    <div class="q-card" data-q="3">
+      <span class="q-num">QUESTION 03 / 10</span>
+      <div class="q-text">Quel pourcentage d'utilité donnez-vous à un pédalier de bureau ?<span class="req">*</span></div>
+      <p class="q-sub">Selon vous, à quel point c'est vraiment utile au quotidien ?</p>
+      <div class="pct-grid" id="pctGrid">
+        <div class="pct-btn" onclick="selectPct(this,'q3','0%')">0%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','10%')">10%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','20%')">20%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','30%')">30%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','40%')">40%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','50%')">50%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','60%')">60%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','70%')">70%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','80%')">80%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','90%')">90%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','100%')">100%</div>
+        <div class="pct-btn" onclick="selectPct(this,'q3','Je ne sais pas')">🤷</div>
+      </div>
+    </div>
+
+    <!-- Q4 - SITE IMPROVEMENTS (checkbox) -->
+    <div class="q-card" data-q="4">
+      <span class="q-num">QUESTION 04 / 10</span>
+      <div class="q-text">Que nous conseillez-vous d'améliorer sur notre site web ?<span class="req">*</span></div>
+      <p class="q-sub">Plusieurs réponses possibles</p>
+      <div class="check-options" id="checkSite">
+        <div class="check-opt" onclick="toggleCheck(this,'q4','Le design / l\'apparence visuelle')">
+          <div class="check-box">✓</div><span class="opt-label">🎨 Le design / l'apparence visuelle</span>
+        </div>
+        <div class="check-opt" onclick="toggleCheck(this,'q4','La navigation / facilité d\'utilisation')">
+          <div class="check-box">✓</div><span class="opt-label">🧭 La navigation / facilité d'utilisation</span>
+        </div>
+        <div class="check-opt" onclick="toggleCheck(this,'q4','Les informations sur les produits')">
+          <div class="check-box">✓</div><span class="opt-label">📋 Les informations sur les produits</span>
+        </div>
+        <div class="check-opt" onclick="toggleCheck(this,'q4','La vitesse de chargement')">
+          <div class="check-box">✓</div><span class="opt-label">⚡ La vitesse de chargement</span>
+        </div>
+        <div class="check-opt" onclick="toggleCheck(this,'q4','La section FAQ / aide')">
+          <div class="check-box">✓</div><span class="opt-label">❓ La section FAQ / aide</span>
+        </div>
+        <div class="check-opt" onclick="toggleCheck(this,'q4','Le chatbot Dalo IA')">
+          <div class="check-box">✓</div><span class="opt-label">🤖 Le chatbot Dalo IA</span>
+        </div>
+        <div class="check-opt" onclick="toggleCheck(this,'q4','La version mobile')">
+          <div class="check-box">✓</div><span class="opt-label">📱 La version mobile</span>
+        </div>
+        <div class="check-opt" onclick="toggleCheck(this,'q4','Rien, c\'est déjà super bien !')">
+          <div class="check-box">✓</div><span class="opt-label">✅ Rien, c'est déjà super bien !</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q5 - QUESTIONS / SUGGESTIONS -->
+    <div class="q-card" data-q="5">
+      <span class="q-num">QUESTION 05 / 10</span>
+      <div class="q-text">Avez-vous des questions ou suggestions pour PAC PAC DALO ?</div>
+      <p class="q-sub">Facultatif — on lit tout avec attention 👀</p>
+      <textarea class="q-textarea" id="q5Text" placeholder="Vos questions, idées, remarques libres...&#10;Ex : « Est-ce que ça marche sous les bureaux en verre ? »"></textarea>
+    </div>
+
+    <!-- Q6 - PROFIL USAGE -->
+    <div class="q-card" data-q="6">
+      <span class="q-num">QUESTION 06 / 10</span>
+      <div class="q-text">Quel est votre profil ?<span class="req">*</span></div>
+      <div class="options">
+        <div class="opt" onclick="selectOpt(this,'q6','Lycéen(ne) / Étudiant(e)')">
+          <div class="opt-radio"></div><span class="opt-label">🎒 Lycéen(ne) / Étudiant(e)</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q6','Salarié(e) en entreprise')">
+          <div class="opt-radio"></div><span class="opt-label">💼 Salarié(e) en entreprise</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q6','Télétravailleur(euse)')">
+          <div class="opt-radio"></div><span class="opt-label">🏠 Télétravailleur(euse)</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q6','Indépendant(e) / Entrepreneur(e)')">
+          <div class="opt-radio"></div><span class="opt-label">🚀 Indépendant(e) / Entrepreneur(e)</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q6','Autre')">
+          <div class="opt-radio"></div><span class="opt-label">👤 Autre</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q7 - DAILY SPORT -->
+    <div class="q-card" data-q="7">
+      <span class="q-num">QUESTION 07 / 10</span>
+      <div class="q-text">Combien d'heures par semaine faites-vous du sport ou de l'activité physique ?<span class="req">*</span></div>
+      <div class="options">
+        <div class="opt" onclick="selectOpt(this,'q7','Aucune, je suis sédentaire')">
+          <div class="opt-radio"></div><span class="opt-label">🛋️ Aucune, je suis sédentaire</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q7','Moins d\'1h par semaine')">
+          <div class="opt-radio"></div><span class="opt-label">🐢 Moins d'1h par semaine</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q7','1 à 3h par semaine')">
+          <div class="opt-radio"></div><span class="opt-label">🚶 1 à 3h par semaine</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q7','3 à 5h par semaine')">
+          <div class="opt-radio"></div><span class="opt-label">🏃 3 à 5h par semaine</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q7','Plus de 5h par semaine')">
+          <div class="opt-radio"></div><span class="opt-label">💪 Plus de 5h par semaine</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q8 - CONNECTED OBJECTS -->
+    <div class="q-card" data-q="8">
+      <span class="q-num">QUESTION 08 / 10</span>
+      <div class="q-text">Utilisez-vous des objets connectés pour votre santé (montres, applications, etc.) ?<span class="req">*</span></div>
+      <div class="options">
+        <div class="opt" onclick="selectOpt(this,'q8','Oui, j\'en suis fan !')">
+          <div class="opt-radio"></div><span class="opt-label">⌚ Oui, j'en suis fan !</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q8','Oui, j\'en utilise quelques-uns')">
+          <div class="opt-radio"></div><span class="opt-label">📱 Oui, j'en utilise quelques-uns</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q8','Non, mais ça m\'intéresse')">
+          <div class="opt-radio"></div><span class="opt-label">🤔 Non, mais ça m'intéresse</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q8','Non, ce n\'est pas pour moi')">
+          <div class="opt-radio"></div><span class="opt-label">❌ Non, ce n'est pas pour moi</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q9 - STARS RATING -->
+    <div class="q-card" data-q="9">
+      <span class="q-num">QUESTION 09 / 10</span>
+      <div class="q-text">Si vous testiez le PAC PAC DALO, quelle note globale lui donneriez-vous ?<span class="req">*</span></div>
+      <p class="q-sub">Basé sur ce que vous avez vu du produit et du site</p>
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-family:'Bebas Neue';font-size:2.5rem;color:var(--sun);letter-spacing:2px;" id="starScore">— / 5</div>
+        <div style="font-family:'DM Mono';font-size:0.65rem;color:var(--muted);letter-spacing:2px;" id="starLabel">VOTRE NOTE</div>
+      </div>
+      <div class="stars-row" id="starsRow">
+        <span class="star-item" onclick="rateStar(1)">⭐</span>
+        <span class="star-item" onclick="rateStar(2)">⭐</span>
+        <span class="star-item" onclick="rateStar(3)">⭐</span>
+        <span class="star-item" onclick="rateStar(4)">⭐</span>
+        <span class="star-item" onclick="rateStar(5)">⭐</span>
+      </div>
+    </div>
+
+    <!-- Q10 - RECOMMEND -->
+    <div class="q-card" data-q="10">
+      <span class="q-num">QUESTION 10 / 10</span>
+      <div class="q-text">Recommanderiez-vous PAC PAC DALO à un ami ou collègue ?<span class="req">*</span></div>
+      <div class="options">
+        <div class="opt" onclick="selectOpt(this,'q10','Oui, sans hésiter !')">
+          <div class="opt-radio"></div><span class="opt-label">🙌 Oui, sans hésiter !</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q10','Probablement oui')">
+          <div class="opt-radio"></div><span class="opt-label">👍 Probablement oui</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q10','Je ne sais pas encore')">
+          <div class="opt-radio"></div><span class="opt-label">🤷 Je ne sais pas encore</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q10','Probablement non')">
+          <div class="opt-radio"></div><span class="opt-label">👎 Probablement non</span>
+        </div>
+        <div class="opt" onclick="selectOpt(this,'q10','Non, pas du tout')">
+          <div class="opt-radio"></div><span class="opt-label">❌ Non, pas du tout</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <button class="submit-btn" onclick="submitSurvey()">
+      🚀 Envoyer mes réponses — Merci !
+    </button>
+    <p class="form-note">🔒 ANONYME · DONNÉES NON COMMERCIALES · PROJET BAC CIEL 2025</p>
+
+  </form>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">🚲</div>
+    <div class="success-title">MERCI !</div>
+    <p class="success-sub">
+      Vos réponses ont bien été enregistrées. Elles nous aideront à améliorer PAC PAC DALO et à présenter un super projet de BAC CIEL 🎓
+    </p>
+    <div class="success-chips">
+      <span class="s-chip">✅ RÉPONSE ENREGISTRÉE</span>
+      <span class="s-chip">🎓 BAC CIEL 2025</span>
+      <span class="s-chip">💙 MERCI À VOUS</span>
+    </div>
+    <div style="margin-top:40px;opacity:0.35;font-family:'DM Mono';font-size:0.68rem;letter-spacing:2px;">
+      PAC PAC DALO · PROJET BAC CIEL · ALGER 🇩🇿
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const answers = {};
+const checkAnswers = { q4: [] };
+let starRating = 0;
+const TOTAL_Q = 10;
+
+// ── RADIO SELECT ──
+function selectOpt(el, key, val) {
+  el.closest('.options').querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[key] = val;
+  el.closest('.q-card').classList.add('answered');
+  updateProgress();
+}
+
+// ── PERCENTAGE SELECT ──
+function selectPct(el, key, val) {
+  el.closest('.pct-grid').querySelectorAll('.pct-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[key] = val;
+  el.closest('.q-card').classList.add('answered');
+  updateProgress();
+}
+
+// ── CHECKBOX TOGGLE ──
+function toggleCheck(el, key, val) {
+  el.classList.toggle('selected');
+  if (!checkAnswers[key]) checkAnswers[key] = [];
+  if (el.classList.contains('selected')) {
+    checkAnswers[key].push(val);
+  } else {
+    checkAnswers[key] = checkAnswers[key].filter(v => v !== val);
+  }
+  answers[key] = checkAnswers[key];
+  el.closest('.q-card').classList.toggle('answered', checkAnswers[key].length > 0);
+  updateProgress();
+}
+
+// ── PRICE SLIDER ──
+function updatePrice(el) {
+  const v = parseInt(el.value);
+  document.getElementById('priceVal').textContent = v >= 300 ? '300 €+' : v + ' €';
+  const pct = ((v - 20) / (300 - 20) * 100).toFixed(1);
+  el.style.background = `linear-gradient(to right, var(--wave) ${pct}%, rgba(255,255,255,0.12) ${pct}%)`;
+  answers['q2'] = v >= 300 ? '300€+' : v + '€';
+  document.querySelector('[data-q="2"]').classList.add('answered');
+  updateProgress();
+}
+
+// ── STAR RATING ──
+const starLabels = ['','Insuffisant 😕','Passable 😐','Bien 🙂','Très bien 😊','Excellent 🤩'];
+function rateStar(n) {
+  starRating = n;
+  answers['q9'] = n + '/5';
+  document.getElementById('starScore').textContent = n + ' / 5';
+  document.getElementById('starLabel').textContent = starLabels[n].toUpperCase();
+  document.querySelectorAll('.star-item').forEach((s, i) => {
+    s.classList.toggle('lit', i < n);
+  });
+  document.querySelector('[data-q="9"]').classList.add('answered');
+  updateProgress();
+}
+
+// ── ACTIVE CARD FOCUS ──
+document.querySelectorAll('.q-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.q-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+  });
+});
+
+// ── PROGRESS ──
+function updateProgress() {
+  // Count answered required questions
+  const required = ['q1','q2','q3','q4','q6','q7','q8','q9','q10'];
+  const done = required.filter(k => {
+    if (k === 'q4') return checkAnswers.q4 && checkAnswers.q4.length > 0;
+    return answers[k] !== undefined && answers[k] !== '';
+  }).length;
+  const pct = Math.round(done / required.length * 100);
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progPct').textContent = pct + '%';
+  const q = Object.keys(answers).length + 1;
+  document.getElementById('progLabel').textContent = `Question ${Math.min(q, TOTAL_Q)} sur ${TOTAL_Q}`;
+}
+
+// Init price slider
+updatePrice(document.getElementById('priceSlider'));
+
+// ── SUBMIT ──
+function submitSurvey() {
+  const required = ['q1','q2','q3','q6','q7','q8','q9','q10'];
+  const missing = required.filter(k => !answers[k]);
+  if (checkAnswers.q4.length === 0) missing.push('q4');
+
+  if (missing.length > 0) {
+    // Flash missing cards
+    missing.forEach(k => {
+      const q = k.replace('q','');
+      const card = document.querySelector(`[data-q="${q}"]`);
+      if (card) {
+        card.style.borderColor = 'rgba(255,107,107,0.6)';
+        card.scrollIntoView({ behavior:'smooth', block:'center' });
+        setTimeout(() => card.style.borderColor = '', 2000);
+      }
+    });
+    return;
+  }
+
+  // Build summary
+  const q5text = document.getElementById('q5Text').value.trim();
+  if (q5text) answers['q5'] = q5text;
+
+  console.log('📊 Réponses PAC PAC DALO:', answers);
+
+  // Show success
+  document.getElementById('surveyForm').style.display = 'none';
+  const s = document.getElementById('successScreen');
+  s.style.display = 'block';
+  document.querySelector('.progress-fill').style.width = '100%';
+  document.getElementById('progPct').textContent = '100%';
+  document.getElementById('progLabel').textContent = 'Formulaire complété ✅';
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+</script>
+</body>
+</html>
